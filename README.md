@@ -1,1 +1,3 @@
-# yofukashi-trpg
+# 夜ふかしTRPG
+
+仲間内で遊ぶ、AIが語り手のTRPGの画面です。
