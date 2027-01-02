@@ -8,7 +8,7 @@ window.runR=async(sc,off,n)=>{var R=RS[sc]={L:[],n:0,none:0,ty:{},tm:[],gm:[],sc
  for(var i=0;i<(n||2);i++){var j=JB[i],c=(await call('charNew',{name:j[0],av:j[1],job:j[2],weap:j[3],ab:{hana:1,kuchi:1,te:1,dokyo:0},adult:true})).char.id,t=i?await call('join',{char:c,code:T[0].code}):await call('create',{char:c,sc:sc});if(t.error)throw new Error(t.error);T.push({code:t.code||T[0].code,tok:t.tok})}
  R.T=T;var v=(await call('start',T[0])).view,seen=0;
  var show=()=>{var L=v.log.slice(Math.max(0,seen-(v.base||0)));seen=(v.base||0)+v.log.length;for(var l of L){if(l.t=='beats'){if(!l.ai&&!l.fix)R.script++;P('  '+(l.ai?'語':'台')+'｜'+l.b.map(b=>b[2]).join(' / '))}else if(l.t=='roll')P('  出目 '+l.rolls.map(o=>(o.out||o.k)).join(','));else if(l.t=='qa'){}else P('  ['+l.t+'] '+(l.items?l.items.join(' + '):[l.time,l.place,l.h,l.text,l.answer,l.word].filter(Boolean).join(' ')))}};
- while(v.phase!='end'&&R.n<45){R.ph=v.phase;
+ while(v.phase!='end'&&R.n<80){R.ph=v.phase;
   if(v.phase=='gm'){var s=Date.now(),g=await call('gm',T[0]);v=g.view;if(v.phase=='gm')await new Promise(k=>setTimeout(k,3000));else R.gm.push(Math.round((Date.now()-s)/1000));continue}
   show();
   if(v.phase=='ask'||v.phase=='vote'){var K=Object.keys(v.suspects);P('●'+v.phase+' '+JSON.stringify(v.suspects));for(var i=0;i<(n||2);i++)v=(await call('vote',Object.assign({tn:v.tn,who:K[(R.n+off)%K.length],say:'あやしい'},T[i]))).view;continue}
