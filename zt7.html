@@ -13,14 +13,14 @@ window.runR=async(sc,off,n)=>{var R=RS[sc]={L:[],n:0,none:0,ty:{},tm:[],gm:[],sc
   show();
   if(v.phase=='ask'||v.phase=='vote'){var K=Object.keys(v.suspects);P('●'+v.phase+' '+JSON.stringify(v.suspects));for(var i=0;i<(n||2);i++)v=(await call('vote',Object.assign({tn:v.tn,who:K[(R.n+off)%K.length],say:'あやしい'},T[i]))).view;continue}
   if(v.phase!='act')break;R.n++;P('■'+R.n+' '+v.place+(v.kase&&v.kase.goal?' 目的:'+v.kase.goal:'')+' 案:'+v.options.map(o=>o.text).join('|'));
-  for(var i=0;i<(n||2);i++){let ii=i,t=T[i],N=R.n+off,o=v.options[(N+i)%v.options.length],x=o?o.text:'まわりを調べる',act=null,J=async(x,m,more)=>{var s=Date.now(),j=(await call('judge',Object.assign({text:x,mode:m,more:!!more},t))).j;R.tm.push(Math.round((Date.now()-s)/1000));if(!j){R.none++;P(' '+(ii?'い':'あ')+(m=='ask'?'？':'！')+x+' ⇒ 裁定なし');return null}R.ty[j.type]=(R.ty[j.type]||0)+1;P(' '+(ii?'い':'あ')+(m=='ask'?'？':'！')+x+' ⇒ '+j.type+(j.type=='roll'?'/'+j.lv+'/'+j.ab:'')+'<'+(j.m||'').replace('gemini-','')+'>'+'｜'+j.say+(j.type=='roll'?' ○'+j.win+' ×'+j.lose:'')+(j.ways.length?' →'+j.ways.join('/'):'')+(j.do?' 〔'+j.do+'〕':''));return j};
+  for(var i=0;i<(n||2);i++){let ii=i,t=T[i],N=R.n+off,o=v.options[(N+i)%v.options.length],x=o?o.text:'まわりを調べる',act=null,j=null,J=async(x,m,more)=>{var s=Date.now(),j=(await call('judge',Object.assign({text:x,mode:m,more:!!more},t))).j;R.tm.push(Math.round((Date.now()-s)/1000));if(!j){R.none++;P(' '+(ii?'い':'あ')+(m=='ask'?'？':'！')+x+' ⇒ 裁定なし');return null}R.ty[j.type]=(R.ty[j.type]||0)+1;P(' '+(ii?'い':'あ')+(m=='ask'?'？':'！')+x+' ⇒ '+j.type+(j.type=='roll'?'/'+j.lv+'/'+j.ab:'')+'<'+(j.m||'').replace('gemini-','')+'>'+'｜'+j.say+(j.type=='roll'?' ○'+j.win+' ×'+j.lose:'')+(j.ways.length?' →'+j.ways.join('/'):'')+(j.do?' 〔'+j.do+'〕':''));return j};
    if(v.gmj){if(i==0&&N%2==1)await J(QS[(N>>1)%QS.length],'ask');
     if((i==1||n==1)&&N%2==0)x=AS[(N>>1)%AS.length];
     if(i==0&&/トート/.test(v.place+JSON.stringify(v.log.slice(-6)))&&sc=='biblio'&&N%2==0)x='答えは、記事と癌と詐欺と嘘。つまり鳥の名前、と言う';
-    var j=await J(x,'act');if(j&&!/roll|auto|talk|go/.test(j.type)){var w=j.ways[0]||(j.type=='ask'?x+'。近くにある物を使って、慎重にやる':o?o.text:x);j=await J(w,'act',true)}
+    j=await J(x,'act');if(j&&!/roll|auto|talk|go/.test(j.type)){var w=j.ways[0]||(j.type=='ask'?x+'。近くにある物を使って、慎重にやる':o?o.text:x);j=await J(w,'act',true)}
     if(j&&/roll|auto|talk|go/.test(j.type))act={k:'free',rid:j.id,text:j.text,ab:j.ab}}
    if(!act){act={k:'opt',i:(N+i)%v.options.length};P(' '+(i?'い':'あ')+' 案を使用：'+v.options[act.i].text)}
-   if(v.kase&&v.kase.post&&i==0&&R.n%2==0){act={k:'free',text:'いま'+v.place+'にいます。'+x+'。だれか、助かる方法を知りませんか',ab:'kuchi',post:true};P(' あ 実況')}
+   if(v.kase&&v.kase.post&&i==0&&R.n%2==0&&!(j&&j.type=='go')){act={k:'free',text:'いま'+v.place+'にいます。'+x+'。だれか、助かる方法を知りませんか',ab:'kuchi',post:true};P(' あ 実況')}
    var q=await call('act',Object.assign({round:v.round,tn:v.tn,act:act},t));if(q.error){P('!!act '+q.error);q=await call('poll',Object.assign({ver:-1},t))}v=q.view}
  }show();R.ph=v.phase;P('END '+v.phase+' '+JSON.stringify(v.result||{}).slice(0,200))}catch(e){P('ERR '+(e.message||JSON.stringify(e)))}R.done=1};
 window.stat=()=>Object.keys(RS).map(k=>{var r=RS[k];return k+' n'+r.n+' '+r.ph+(r.done?' 済':'')+' 無'+r.none+' 台'+r.script+' 裁'+(r.tm.reduce((a,b)=>a+b,0)/r.tm.length).toFixed(1)+'/'+Math.max(...r.tm)+' 語'+(r.gm.reduce((a,b)=>a+b,0)/r.gm.length).toFixed(1)+'/'+Math.max(...r.gm)+' '+JSON.stringify(r.ty)+' '+r.L.filter(x=>/^(ERR|END|!!)/.test(x)).join().slice(0,120)}).join('\n');
